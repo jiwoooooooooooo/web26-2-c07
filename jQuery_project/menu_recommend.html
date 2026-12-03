@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>오늘 뭐 먹지? - 학생 메뉴 추천</title>
+    <!-- 1. 초기화 -->
+    <style>
+        * {
+            margin: 0; padding: 0;
+            font-family: '맑은 고딕', 'Malgun Gothic', Gothic, sans-serif;
+        }
+        a { text-decoration: none; color: inherit; }
+        li { list-style: none; }
+    </style>
+    <!-- 기본 클래스 -->
+    <style>
+        .pull-left {float: left;}
+        .pull-right {float: right;}
+    </style>
+    <!-- 2. 페이지 구성 -->
+    <style>
+        body {
+            width: 960px; margin: 0 auto;
+            background: #E6E6E6;
+        }
+        #page-wrapper {
+            background: white;
+            margin: 40px 0; padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(100, 100, 100, 0.3);
+        }
+    </style>
+    <!-- 3. 헤더 구성 -->
+    <style>
+        #main-header {padding: 40px 50px;}
+        .master-title { font-size: 30px; color: #181818; }
+        .master-description { font-size: 15px; font-weight: 500; color: #383838; }
+    </style>
+    <!-- 4. 내비게이션 및 풀다운 메뉴 구성 -->
+    <style>
+        #main-navigation {
+            border-top: 1px solid #C8C8C8;
+            border-bottom: 1px solid #C8C8C8;
+            margin-bottom: 20px;
+            height: 40px;
+        }
+        .outer-menu-item { float: left; position: relative; }
+        .outer-menu-item:hover { background: black; color: white; }
+        .menu-title {
+            display: block;
+            height: 30px; line-height: 30px;
+            text-align: center;
+            padding: 5px 20px;
+            cursor: default;
+        }
+        .inner-menu {
+            display: none;
+            position: absolute;
+            top: 40px; left: 0;
+            width: 100%;
+            background: white;
+            box-shadow: 0 2px 6px rgba(5, 5, 5, 0.9);
+            z-index: 1000;
+            text-align: center;
+        }
+        .inner-menu-item > a {
+            display: block;
+            padding: 5px 10px;
+            color: black;
+        }
+        .inner-menu-item > a:hover { background: black; color: white; }
+    </style>
+    <!-- 5. 검색 양식(내비게이션 내부 검색) -->
+    <style>
+        .search-bar { height: 26px; padding: 7px; }
+        /* 본문 제목 오른쪽의 카테고리 선택 상자 */
+        .category-box {
+            float: right;
+            margin-top: 6px;
+            font-size: 13px; color: #555555;
+        }
+        .category-select {
+            height: 26px;
+            margin-left: 4px;
+            padding: 0 4px;
+            border: 1px solid #CCCCCC;
+            border-radius: 4px;
+            font-size: 13px; color: #333333;
+        }
+        .input-search {
+            display: block; float: left;
+            background-color: #FFFFFF;
+            border: 1px solid #CCCCCC;
+            border-radius: 15px 0 0 15px;
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.05);
+            width: 160px; height: 24px;
+            padding: 0 0 0 10px;
+            font-size: 12px; color: #555555;
+        }
+        .input-search:focus {
+            border-color: rgba(82, 168, 236, 0.8);
+            outline: 0;
+        }
+        .input-search-submit {
+            display: block; float: left;
+            width: 50px; height: 26px;
+            border-radius: 0 15px 15px 0;
+            border: 1px solid #CCCCCC;
+            margin-left: -1px;
+        }
+    </style>
+    <!-- 6. 본문(중앙 내용) -->
+    <style>
+        #content {overflow: hidden;}
+        #main-section { float: left; width: 710px; }
+        #main-aside { float: right; width: 200px; }
+    </style>
+    <!-- 6. 본문(포스트) -->
+    <style>
+        article {
+            padding: 0 10px 20px 10px;
+            border-bottom: 1px solid #C8C8C8;
+        }
+        .article-header {padding: 20px 0;}
+        .article-title { font-size: 25px; font-weight: 500; padding-bottom: 10px; }
+        .article-date {font-size: 13px;}
+        .article-body { font-size: 14px; }
+    </style>
+    <!-- 6. 본문(사이드 메뉴) -->
+    <style>
+        .aside-list {padding: 10px 0 30px 0;}
+        .aside-list > h3 { font-size: 15px; font-weight: 600; }
+        .aside-list li a {
+            margin-left: 8px;
+            font-size: 13px;
+            color: #6C6C6C;
+        }
+    </style>
+    <!-- 7. 메뉴 추천 기능용 스타일 (새로 추가) -->
+    <style>
+
+        /* 메뉴 카드 목록 */
+        .menu-list { overflow: hidden; }
+        .menu-card {
+            float: left;
+            width: 192px;
+            margin: 0 10px 10px 0;
+            padding: 12px;
+            border: 1px solid #DDDDDD;
+            border-radius: 5px;
+        }
+        .menu-card .menu-name { font-size: 16px; font-weight: 600; margin: 5px 0; }
+        .menu-card .menu-info { font-size: 12px; color: #6C6C6C; margin-bottom: 8px; }
+        .menu-card .badge {
+            display: inline-block;
+            padding: 1px 6px;
+            margin-right: 3px;
+            border-radius: 8px;
+            background: #EEEEEE;
+            font-size: 11px;
+        }
+        .select-btn {
+            width: 100%;
+            padding: 5px 0;
+            border: 1px solid #333333;
+            border-radius: 3px;
+            background: white;
+            cursor: pointer;
+        }
+        .select-btn:hover { background: black; color: white; }
+        /* 이미 고른 메뉴의 버튼 모양 */
+        .select-btn.done { background: #DDDDDD; color: #888888; border-color: #DDDDDD; cursor: default; }
+
+        .no-result { display: none; padding: 30px; text-align: center; color: #888888; }
+
+        /* 사이드의 '오늘의 선택' 목록 */
+        #today-count { color: #D9534F; }
+        #today-list li {
+            font-size: 13px;
+            padding: 4px 0 4px 8px;
+            border-bottom: 1px dashed #DDDDDD;
+        }
+        #today-list .remove-btn {
+            float: right;
+            border: none; background: none;
+            color: #D9534F; cursor: pointer;
+        }
+        #today-list .empty { color: #AAAAAA; border: none; }
+
+        #main-footer { padding: 15px 0; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <!-- 전체를 감싸는 태그 -->
+    <div id="page-wrapper">
+        <header id="main-header">
+            <hgroup>
+                <h1 class="master-title">오늘 뭐 먹지?</h1>
+                <h2 class="master-description">아침·점심·저녁 고르기 힘든 학생을 위한 메뉴 추천</h2>
+            </hgroup>
+        </header>
+
+        <!-- 교재의 드롭다운 구조 유지: 음식 / 음료 / 디저트 바로가기 -->
+        <nav id="main-navigation">
+            <div class="pull-left">
+                <ul class="outer-menu">
+                    <li class="outer-menu-item">
+                        <span class="menu-title">음식</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#" id="reset-link">전체 메뉴</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="한식">한식</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="중식">중식</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="양식">양식</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="일식">일식</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">음료</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#" data-category="음료">전체 음료</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="음료" data-sub="커피">커피</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="음료" data-sub="차">차</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="음료" data-sub="주스·에이드">주스·에이드</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="음료" data-sub="전통음료">전통음료</a></li>
+                        </ul>
+                    </li>
+                    <li class="outer-menu-item">
+                        <span class="menu-title">디저트</span>
+                        <ul class="inner-menu">
+                            <li class="inner-menu-item"><a href="#" data-category="디저트">전체 디저트</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="디저트" data-sub="케이크">케이크</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="디저트" data-sub="빙수·아이스크림">빙수·아이스크림</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="디저트" data-sub="베이커리">베이커리</a></li>
+                            <li class="inner-menu-item"><a href="#" data-category="디저트" data-sub="전통 디저트">전통 디저트</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="pull-right">
+                <div class="search-bar">
+                    <form id="search-form">
+                        <input type="text" class="input-search" id="search-input" placeholder="메뉴명 검색 (예: 볶음)">
+                        <input type="submit" class="input-search-submit" value="검색">
+                    </form>
+                </div>
+            </div>
+        </nav>
+
+        <div id="content">
+            <section id="main-section">
+                <article>
+                    <div class="article-header">
+                        <!-- 카테고리 선택 상자 (change 이벤트 대상) -->
+                        <label class="category-box">카테고리
+                            <select id="category-select" class="category-select">
+                                <option value="전체">전체</option>
+                                <option value="음식">음식</option>
+                                <option value="음료">음료</option>
+                                <option value="디저트">디저트</option>
+                            </select>
+                        </label>
+                        <h1 class="article-title">메뉴 고르기</h1>
+                        <p class="article-date">검색하거나 오른쪽 카테고리 선택 상자·위 메뉴에서 분류를 골라 범위를 좁힌 뒤 '선택'을 누르세요.</p>
+                    </div>
+                    <div class="article-body">
+                        <!-- 메뉴 카드 목록: data-name, data-category, data-sub(음료·디저트 세부 종류) 속성으로 필터링 -->
+                        <ul class="menu-list">
+                            <li class="menu-card" data-name="김치찌개" data-category="한식">
+                                <p class="menu-name">김치찌개</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="비빔밥" data-category="한식">
+                                <p class="menu-name">비빔밥</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="소고기죽" data-category="한식">
+                                <p class="menu-name">소고기죽</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="짜장면" data-category="중식">
+                                <p class="menu-name">짜장면</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="볶음밥" data-category="중식">
+                                <p class="menu-name">볶음밥</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="떡볶이" data-category="한식">
+                                <p class="menu-name">떡볶이</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="김밥" data-category="한식">
+                                <p class="menu-name">김밥</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="라볶이" data-category="한식">
+                                <p class="menu-name">라볶이</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="토스트" data-category="양식">
+                                <p class="menu-name">토스트</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="크림파스타" data-category="양식">
+                                <p class="menu-name">크림파스타</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="돈카츠" data-category="일식">
+                                <p class="menu-name">돈카츠</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="우동" data-category="일식">
+                                <p class="menu-name">우동</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="된장찌개" data-category="한식">
+                                <p class="menu-name">된장찌개</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="순두부찌개" data-category="한식">
+                                <p class="menu-name">순두부찌개</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="제육볶음" data-category="한식">
+                                <p class="menu-name">제육볶음</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="불고기" data-category="한식">
+                                <p class="menu-name">불고기</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="삼겹살" data-category="한식">
+                                <p class="menu-name">삼겹살</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="갈비탕" data-category="한식">
+                                <p class="menu-name">갈비탕</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="국밥" data-category="한식">
+                                <p class="menu-name">국밥</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="냉면" data-category="한식">
+                                <p class="menu-name">냉면</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="칼국수" data-category="한식">
+                                <p class="menu-name">칼국수</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="콩나물국밥" data-category="한식">
+                                <p class="menu-name">콩나물국밥</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="순대" data-category="한식">
+                                <p class="menu-name">순대</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="라면" data-category="한식">
+                                <p class="menu-name">라면</p>
+                                <p class="menu-info"><span class="badge">한식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="짬뽕" data-category="중식">
+                                <p class="menu-name">짬뽕</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="탕수육" data-category="중식">
+                                <p class="menu-name">탕수육</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="마파두부" data-category="중식">
+                                <p class="menu-name">마파두부</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="잡채밥" data-category="중식">
+                                <p class="menu-name">잡채밥</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="깐풍기" data-category="중식">
+                                <p class="menu-name">깐풍기</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="유린기" data-category="중식">
+                                <p class="menu-name">유린기</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="마라탕" data-category="중식">
+                                <p class="menu-name">마라탕</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="양장피" data-category="중식">
+                                <p class="menu-name">양장피</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="딤섬" data-category="중식">
+                                <p class="menu-name">딤섬</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="군만두" data-category="중식">
+                                <p class="menu-name">군만두</p>
+                                <p class="menu-info"><span class="badge">중식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="까르보나라" data-category="양식">
+                                <p class="menu-name">까르보나라</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="토마토파스타" data-category="양식">
+                                <p class="menu-name">토마토파스타</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="피자" data-category="양식">
+                                <p class="menu-name">피자</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="햄버거" data-category="양식">
+                                <p class="menu-name">햄버거</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="스테이크" data-category="양식">
+                                <p class="menu-name">스테이크</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="오믈렛" data-category="양식">
+                                <p class="menu-name">오믈렛</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="샌드위치" data-category="양식">
+                                <p class="menu-name">샌드위치</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="리조또" data-category="양식">
+                                <p class="menu-name">리조또</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="함박스테이크" data-category="양식">
+                                <p class="menu-name">함박스테이크</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="시저샐러드" data-category="양식">
+                                <p class="menu-name">시저샐러드</p>
+                                <p class="menu-info"><span class="badge">양식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="초밥" data-category="일식">
+                                <p class="menu-name">초밥</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="라멘" data-category="일식">
+                                <p class="menu-name">라멘</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="규동" data-category="일식">
+                                <p class="menu-name">규동</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="가츠동" data-category="일식">
+                                <p class="menu-name">가츠동</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="오야코동" data-category="일식">
+                                <p class="menu-name">오야코동</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="소바" data-category="일식">
+                                <p class="menu-name">소바</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="텐동" data-category="일식">
+                                <p class="menu-name">텐동</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="카레라이스" data-category="일식">
+                                <p class="menu-name">카레라이스</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="오코노미야키" data-category="일식">
+                                <p class="menu-name">오코노미야키</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="연어덮밥" data-category="일식">
+                                <p class="menu-name">연어덮밥</p>
+                                <p class="menu-info"><span class="badge">일식</span></p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="아메리카노" data-category="음료" data-sub="커피">
+                                <p class="menu-name">아메리카노</p>
+                                <p class="menu-info"><span class="badge">음료</span>커피</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="카페라떼" data-category="음료" data-sub="커피">
+                                <p class="menu-name">카페라떼</p>
+                                <p class="menu-info"><span class="badge">음료</span>커피</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="바닐라라떼" data-category="음료" data-sub="커피">
+                                <p class="menu-name">바닐라라떼</p>
+                                <p class="menu-info"><span class="badge">음료</span>커피</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="녹차" data-category="음료" data-sub="차">
+                                <p class="menu-name">녹차</p>
+                                <p class="menu-info"><span class="badge">음료</span>차</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="유자차" data-category="음료" data-sub="차">
+                                <p class="menu-name">유자차</p>
+                                <p class="menu-info"><span class="badge">음료</span>차</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="밀크티" data-category="음료" data-sub="차">
+                                <p class="menu-name">밀크티</p>
+                                <p class="menu-info"><span class="badge">음료</span>차</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="오렌지주스" data-category="음료" data-sub="주스·에이드">
+                                <p class="menu-name">오렌지주스</p>
+                                <p class="menu-info"><span class="badge">음료</span>주스·에이드</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="레몬에이드" data-category="음료" data-sub="주스·에이드">
+                                <p class="menu-name">레몬에이드</p>
+                                <p class="menu-info"><span class="badge">음료</span>주스·에이드</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="딸기스무디" data-category="음료" data-sub="주스·에이드">
+                                <p class="menu-name">딸기스무디</p>
+                                <p class="menu-info"><span class="badge">음료</span>주스·에이드</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="식혜" data-category="음료" data-sub="전통음료">
+                                <p class="menu-name">식혜</p>
+                                <p class="menu-info"><span class="badge">음료</span>전통음료</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="수정과" data-category="음료" data-sub="전통음료">
+                                <p class="menu-name">수정과</p>
+                                <p class="menu-info"><span class="badge">음료</span>전통음료</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="티라미수" data-category="디저트" data-sub="케이크">
+                                <p class="menu-name">티라미수</p>
+                                <p class="menu-info"><span class="badge">디저트</span>케이크</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="치즈케이크" data-category="디저트" data-sub="케이크">
+                                <p class="menu-name">치즈케이크</p>
+                                <p class="menu-info"><span class="badge">디저트</span>케이크</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="초코케이크" data-category="디저트" data-sub="케이크">
+                                <p class="menu-name">초코케이크</p>
+                                <p class="menu-info"><span class="badge">디저트</span>케이크</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="팥빙수" data-category="디저트" data-sub="빙수·아이스크림">
+                                <p class="menu-name">팥빙수</p>
+                                <p class="menu-info"><span class="badge">디저트</span>빙수·아이스크림</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="아이스크림" data-category="디저트" data-sub="빙수·아이스크림">
+                                <p class="menu-name">아이스크림</p>
+                                <p class="menu-info"><span class="badge">디저트</span>빙수·아이스크림</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="젤라또" data-category="디저트" data-sub="빙수·아이스크림">
+                                <p class="menu-name">젤라또</p>
+                                <p class="menu-info"><span class="badge">디저트</span>빙수·아이스크림</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="마카롱" data-category="디저트" data-sub="베이커리">
+                                <p class="menu-name">마카롱</p>
+                                <p class="menu-info"><span class="badge">디저트</span>베이커리</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="와플" data-category="디저트" data-sub="베이커리">
+                                <p class="menu-name">와플</p>
+                                <p class="menu-info"><span class="badge">디저트</span>베이커리</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="크로플" data-category="디저트" data-sub="베이커리">
+                                <p class="menu-name">크로플</p>
+                                <p class="menu-info"><span class="badge">디저트</span>베이커리</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="약과" data-category="디저트" data-sub="전통 디저트">
+                                <p class="menu-name">약과</p>
+                                <p class="menu-info"><span class="badge">디저트</span>전통 디저트</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                            <li class="menu-card" data-name="호떡" data-category="디저트" data-sub="전통 디저트">
+                                <p class="menu-name">호떡</p>
+                                <p class="menu-info"><span class="badge">디저트</span>전통 디저트</p>
+                                <button class="select-btn">선택</button>
+                            </li>
+                        </ul>
+                        <p class="no-result">조건에 맞는 메뉴가 없어요. 검색어나 카테고리를 바꿔 보세요.</p>
+                    </div>
+                </article>
+            </section>
+
+            <aside id="main-aside">
+                <!-- 오늘의 선택 목록 (click 이벤트 결과가 쌓이는 곳) -->
+                <div class="aside-list">
+                    <h3>오늘의 선택 (<span id="today-count">0</span>개)</h3>
+                    <ul id="today-list">
+                        <li class="empty">아직 고른 메뉴가 없어요</li>
+                    </ul>
+                </div>
+                <div class="aside-list">
+                    <h3>카테고리</h3>
+                    <ul>
+                        <li><a href="#" data-category="한식">한식</a></li>
+                        <li><a href="#" data-category="중식">중식</a></li>
+                        <li><a href="#" data-category="양식">양식</a></li>
+                        <li><a href="#" data-category="일식">일식</a></li>
+                        <li><a href="#" data-category="음료">음료</a></li>
+                        <li><a href="#" data-category="디저트">디저트</a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <footer id="main-footer">
+            <a href="#">ITCookBook HTML5 Programming · 메뉴 추천 응용 예제</a>
+        </footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+    <script>
+        /* =============================================================
+         * ★ 과제 조건 확인표
+         *   "서로 다른 jQuery 이벤트를 3종 이상 추가하고 .on()으로 등록"
+         *   (기존 hover()와 ready()는 집계에서 제외, click은 버튼이 여러 개여도 1종)
+         *
+         *   새로 추가해 .on()으로 등록한 이벤트 종류: 총 4종
+         *     ① input  : #search-input           → 메뉴명 실시간 검색
+         *     ② change : #category-select        → 카테고리 선택 시 목록 분류
+         *     ③ click  : .select-btn, .remove-btn, a[data-category], #reset-link 등
+         *                → 선택·빼기·드롭다운 바로가기
+         *                (click을 쓰는 곳이 여러 군데지만 종류로는 1종)
+         *     ④ submit : #search-form            → 검색 버튼 눌러도 새로고침 안 되게
+         *
+         *   집계 제외: ready() — 문서 준비 후 실행 / hover() — 교재 기존 드롭다운
+         * ============================================================= */
+        $(document).ready(function () {   // ← 집계 제외 (초기 실행 준비)
+
+            /* =========================================================
+             * [0] 드롭다운 메뉴 — 교재 기존 코드 그대로 (집계 제외)
+             *  - 선택자: .outer-menu-item
+             *  - 이벤트: hover() (과제 조건에서 제외되는 기존 이벤트)
+             *  - 화면 변화: 마우스를 올리면 그 항목 안의 .inner-menu가 나타나고,
+             *               벗어나면 다시 숨겨짐
+             * ========================================================= */
+            $('.outer-menu-item').hover(function () {
+                $(this).find('.inner-menu').show();
+            }, function () {
+                $(this).find('.inner-menu').hide();
+            });
+
+
+            // '음식'으로 묶이는 카테고리 목록
+            var FOOD = ['한식', '중식', '양식', '일식'];
+
+            // 카테고리 → 선택 상자에 보일 값 (한식·중식·양식·일식은 모두 '음식')
+            function groupOf(category) {
+                return FOOD.indexOf(category) !== -1 ? '음식' : category;
+            }
+
+            // 현재 고른 분류를 기억하는 변수
+            var selectedCategory = '전체';   // 음식/음료/디저트 또는 한식/중식/양식/일식
+            var selectedSub      = '';       // 음료·디저트의 세부 종류 (비어 있으면 전체)
+
+            /* ---------------------------------------------------------
+             * 공통 함수: 검색어 + 카테고리 + 세부 종류 조건을 모두 적용해
+             * 메뉴 카드를 보이거나 숨김 (검색과 분류가 함께 사용)
+             * --------------------------------------------------------- */
+            function applyFilter() {
+                var keyword  = $('#search-input').val().trim();
+                var category = selectedCategory;
+                var sub      = selectedSub;
+                var visible  = 0;
+
+                $('.menu-card').each(function () {
+                    var $card = $(this);
+                    var okName     = $card.data('name').indexOf(keyword) !== -1;   // 이름에 검색어 포함?
+                    var okCategory = (category === '전체'
+                                   || $card.data('category') === category
+                                   || (category === '음식' && groupOf($card.data('category')) === '음식'));
+                    var okSub      = (sub === '' || $card.data('sub') === sub);
+
+                    if (okName && okCategory && okSub) {
+                        $card.show();
+                        visible++;
+                    } else {
+                        $card.hide();
+                    }
+                });
+
+                $('.no-result').toggle(visible === 0);   // 결과가 0개면 안내 문구 표시
+                console.log('[필터]', '검색어=' + keyword, '카테고리=' + category, '세부=' + (sub || '전체'), '→ ' + visible + '개');
+            }
+
+
+            /* =========================================================
+             * [1] 메뉴명 입력 시 검색 — input 이벤트 (★ 이벤트 종류 ①)
+             *  - 선택자: #search-input (내비게이션 오른쪽 검색창, class="input-search")
+             *  - 이벤트: input → 글자를 한 글자 입력·삭제할 때마다 바로 발생
+             *            (keyup과 달리 붙여넣기, 한글 조합 완성에도 반응)
+             *  - 화면 변화: 메뉴 이름에 입력한 글자가 포함된 카드만 남고
+             *               나머지는 사라짐.
+             *               예) "볶음" 입력 → 볶음밥, 제육볶음만 표시 / "볶" 입력 → 떡볶이·라볶이까지 4개
+             * ========================================================= */
+            $('#search-input').on('input', function () {
+                applyFilter();
+            });
+
+            // ★ 이벤트 종류 ④ submit
+            //  - 선택자: #search-form
+            //  - 화면 변화: '검색' 버튼이나 Enter를 눌러도 페이지가 새로고침되지 않고
+            //               입력한 검색어로 목록만 다시 걸러짐
+            $('#search-form').on('submit', function (event) {
+                event.preventDefault();
+                applyFilter();
+            });
+
+
+            /* =========================================================
+             * [2] 카테고리 선택 시 목록 분류 — change 이벤트 (★ 이벤트 종류 ②)
+             *  - 선택자: #category-select (본문 '메뉴 고르기' 제목 오른쪽의 선택 상자)
+             *  - 이벤트: change → 선택 상자에서 다른 값을 골랐을 때 발생
+             *  - 화면 변화: 고른 카테고리(음식/음료/디저트)의 카드만 표시.
+             *               '음식'은 한식·중식·양식·일식을 한꺼번에 보여줌.
+             *               '전체'를 고르면 다시 모든 메뉴 표시.
+             *               검색어가 입력돼 있으면 두 조건을 모두 만족해야 표시.
+             *               예) '음료' 선택 → 음료 11개만 표시
+             * ========================================================= */
+            $('#category-select').on('change', function () {
+                selectedCategory = $(this).val();
+                selectedSub      = '';           // 선택 상자로 고르면 세부 종류는 전체로
+                applyFilter();
+            });
+
+
+            /* =========================================================
+             * [2-보충] 드롭다운 바로가기 클릭 시 분류 — click 이벤트 (종류 ③과 같은 click)
+             *  - 선택자: a[data-category] (상단 '음식'·'음료'·'디저트' 드롭다운 + 사이드 목록)
+             *              └ data-sub가 있으면 세부 종류까지 (예: 음료 → 커피)
+             *            #reset-link      (상단 '음식 → 전체 메뉴')
+             *  - 화면 변화: 누른 분류에 맞는 카드만 표시되고,
+             *               본문 제목 옆 선택 상자의 값도 맞춰 바뀜 (한식·중식 등은 '음식').
+             *               예) '음료 → 커피' → 아메리카노, 카페라떼, 바닐라라떼만 표시
+             *               '전체 메뉴'를 누르면 검색어도 비우고 모든 메뉴가 다시 표시.
+             * ========================================================= */
+            $('a[data-category]').on('click', function (event) {
+                event.preventDefault();                       // 링크(#) 이동 막기
+                selectedCategory = $(this).data('category');
+                selectedSub      = $(this).data('sub') || '';   // 세부 종류가 없으면 '' (전체)
+                $('#category-select').val(groupOf(selectedCategory));   // 선택 상자 표시도 맞춰 줌 (한식 → 음식)
+                applyFilter();
+            });
+            $('#reset-link').on('click', function (event) {
+                event.preventDefault();
+                $('#search-input').val('');
+                $('#category-select').val('전체');
+                selectedCategory = '전체';
+                selectedSub      = '';
+                applyFilter();
+            });
+
+
+            /* ---------------------------------------------------------
+             * 공통 함수: '오늘의 선택' 개수 갱신
+             * --------------------------------------------------------- */
+            function updateCount() {
+                var count = $('#today-list li').not('.empty').length;
+                $('#today-count').text(count);            // 사이드 제목의 (○개) 숫자 변경
+                if (count === 0) {
+                    $('#today-list').html('<li class="empty">아직 고른 메뉴가 없어요</li>');
+                }
+                console.log('[오늘의 선택] 현재 ' + count + '개');
+            }
+
+
+            /* =========================================================
+             * [3] '선택' 버튼 클릭 시 오늘의 선택에 추가 — click 이벤트 (★ 이벤트 종류 ③)
+             *  - 선택자: .menu-list 안의 .select-btn
+             *            .on('click', '.select-btn', ...) 형태의 '이벤트 위임' 사용
+             *            → 부모(.menu-list)에 한 번만 이벤트를 걸고, 실제로 클릭된
+             *              자식 버튼을 this로 받아 처리
+             *  - 화면 변화:
+             *      ① 오른쪽 '오늘의 선택' 목록에 메뉴명이 한 줄 추가됨
+             *      ② 제목의 (○개) 숫자가 1 증가
+             *      ③ 누른 버튼은 회색 '선택됨'으로 바뀌어 중복 선택을 막음
+             * ========================================================= */
+            $('.menu-list').on('click', '.select-btn', function () {
+                var $btn  = $(this);
+                if ($btn.hasClass('done')) return;       // 이미 고른 메뉴면 무시
+
+                var $card = $btn.closest('.menu-card');
+                var name  = $card.data('name');
+
+                $('#today-list .empty').remove();        // "아직 고른 메뉴가 없어요" 문구 제거
+                $('#today-list').append(
+                    '<li data-name="' + name + '">' + name +
+                    '<button class="remove-btn" title="빼기">✕</button></li>'
+                );
+
+                $btn.addClass('done').text('선택됨');
+                updateCount();
+            });
+
+            /* =========================================================
+             * [3-보충] 오늘의 선택에서 빼기 — click 이벤트 (이벤트 위임, 종류 ③과 같은 click)
+             *  - 선택자: #today-list 안의 .remove-btn
+             *    ※ ✕ 버튼은 페이지가 열린 뒤 append로 '새로 생긴' 요소라서
+             *      $('.remove-btn').on('click', ...)으로는 이벤트가 걸리지 않음.
+             *      그래서 처음부터 있던 #today-list에 위임해야 동작함.
+             *  - 화면 변화: 해당 줄이 사라지고 개수가 1 줄며,
+             *               본문 카드의 버튼은 다시 '선택'으로 돌아옴
+             * ========================================================= */
+            $('#today-list').on('click', '.remove-btn', function () {
+                var $li  = $(this).closest('li');
+                var name = $li.data('name');
+
+                $li.remove();
+                $('.menu-card[data-name="' + name + '"] .select-btn')
+                    .removeClass('done').text('선택');
+                updateCount();
+            });
+
+            // 처음 열렸을 때 필터를 한 번 적용해 둠
+            applyFilter();
+        });
+    </script>
+</body>
+</html>
